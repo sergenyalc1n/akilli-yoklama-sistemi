@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Ana Sayfa</h1>
+<div class="grid">
+  <div class="card"><div class="big" id="clock">{{ now.strftime('%d.%m.%Y %H:%M:%S') }}</div>
+    <small>{{ DAYS[now.weekday()] }} · {% if ntp.ok %}NTP: {{ ntp.server }}{% else %}NTP senkronize değil{% endif %}</small></div>
+  <div class="card"><div class="big">{{ stats.students }}</div><small>Öğrenci</small></div>
+  <div class="card"><div class="big">{{ stats.courses }}</div><small>Ders</small></div>
+  <div class="card"><div class="big">{{ stats.today }}</div><small>Bugünkü yoklama</small></div>
+</div>
+
+<div class="card">
+  <h2>Şu an yoklaması açık dersler</h2>
+  {% if active %}
+    <ul>{% for c in active %}<li><b>{{ c.code }}</b> {{ c.name }} ({{ c.start_time }}–{{ c.end_time }})</li>{% endfor %}</ul>
+  {% else %}<p>Şu an saat aralığında ders yok. Okutmalar <span class="bad">BAŞARISIZ</span> sayılır.</p>{% endif %}
+</div>
+
+{% if SIMULATE %}
+<div class="card sim">
+  <h2>Simülasyon: sensöre parmak bas</h2>
+  <form method="post" action="{{ url_for('sim_scan') }}">
+    <select name="finger_id">
+      {% for s in students %}<option value="{{ s.finger_id }}">{{ s.name }} (#{{ s.finger_id }})</option>{% endfor %}
+      <option value="">Tanınmayan parmak</option>
+    </select>
+    <button>Okut</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Son okutmalar <small>(her 2 sn yenilenir)</small></h2>
+  <table><thead><tr><th>Saat</th><th>Öğrenci</th><th>Ders</th><th>Sonuç</th><th>Açıklama</th></tr></thead>
+  <tbody id="recent">
+  {% for r in recent %}
+    <tr><td>{{ r.ts }}</td><td>{{ r.name }}</td><td>{{ r.course }}</td>
+    <td class="{{ 'good' if r.result == 'BASARILI' else 'bad' }}">{{ r.result }}</td><td>{{ r.reason }}</td></tr>
+  {% endfor %}
+  </tbody></table>
+</div>
+<script>
+setInterval(async () => {
+  const d = await (await fetch("{{ url_for('api_recent') }}")).json();
+  document.getElementById("clock").textContent = d.now;
+  document.getElementById("recent").innerHTML = d.recent.map(r =>
+    `<tr><td>${r.ts}</td><td>${r.name}</td><td>${r.course}</td>` +
+    `<td class="${r.result === 'BASARILI' ? 'good' : 'bad'}">${r.result}</td><td>${r.reason}</td></tr>`).join("");
+}, 2000);
+</script>
+{% endblock %}

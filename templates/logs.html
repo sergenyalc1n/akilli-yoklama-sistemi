@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Kayıtlar &amp; Raporlar</h1>
+<div class="card">
+<form method="get" class="inline">
+  <select name="course"><option value="">Tüm dersler</option>
+    {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if args.get('course') == c.id|string }}>{{ c.code }}</option>{% endfor %}</select>
+  <label>Başlangıç <input type="date" name="from" value="{{ args.get('from', '') }}"></label>
+  <label>Bitiş <input type="date" name="to" value="{{ args.get('to', '') }}"></label>
+  <select name="result"><option value="">Tüm sonuçlar</option>
+    <option {{ 'selected' if args.get('result') == 'BASARILI' }}>BASARILI</option>
+    <option {{ 'selected' if args.get('result') == 'BASARISIZ' }}>BASARISIZ</option></select>
+  <button>Filtrele</button>
+</form>
+<p class="export">İndir:
+  <a class="btn" href="{{ url_for('export', fmt='pdf', **args) }}">PDF</a>
+  <a class="btn" href="{{ url_for('export', fmt='xlsx', **args) }}">Excel</a>
+  <a class="btn" href="{{ url_for('export', fmt='csv', **args) }}">CSV</a>
+  <small>({{ total }} kayıt)</small></p>
+</div>
+<div class="card">
+<table><thead><tr><th>Tarih/Saat</th><th>No</th><th>Ad Soyad</th><th>Ders</th><th>Sonuç</th><th>Açıklama</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td>
+<td class="{{ 'good' if r[4] == 'BASARILI' else 'bad' }}">{{ r[4] }}</td><td>{{ r[5] }}</td></tr>
+{% else %}<tr><td colspan="6">Kayıt yok.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

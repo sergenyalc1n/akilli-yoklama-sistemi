@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Saat Senkronizasyonu (NTP)</h1>
+<div class="card narrow">
+  <p class="big">{{ now.strftime('%d.%m.%Y %H:%M:%S') }}</p>
+  <p><b>Durum:</b> <span class="{{ 'good' if ntp.ok else 'bad' }}">{{ ntp.message }}</span></p>
+  <p><b>Son senkronizasyon:</b> {{ ntp.last_sync.strftime('%d.%m.%Y %H:%M:%S') if ntp.last_sync else '-' }}</p>
+  <p><b>Sistem saati düzeltildi mi:</b> {{ 'Evet' if ntp.system_clock_set else 'Gerek olmadı / izin yok' }}</p>
+  <p><b>Sunucular:</b> {{ servers|join(', ') }}</p>
+  <form method="post"><button>Şimdi senkronize et</button></form>
+</div>
+{% endblock %}

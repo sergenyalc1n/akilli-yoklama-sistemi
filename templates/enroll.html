@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Parmak izi kaydı: {{ student.name }}</h1>
+<div class="card narrow center">
+  <p>Mevcut durum: {% if student.finger_id is not none %}<span class="good">Kayıtlı (#{{ student.finger_id }})</span>{% else %}<span class="bad">Kayıtlı değil</span>{% endif %}</p>
+  <button id="start">Parmak izi kaydını başlat</button>
+  <div id="msg" class="big-msg"></div>
+  <p><a href="{{ url_for('students') }}">← Öğrenci listesine dön</a></p>
+</div>
+<script>
+const msg = document.getElementById("msg");
+document.getElementById("start").onclick = async () => {
+  const r = await (await fetch("{{ url_for('api_enroll', sid=student.id) }}", {method: "POST"})).json();
+  if (!r.started) { msg.textContent = "Başka bir kayıt sürüyor, bekle."; return; }
+  const t = setInterval(async () => {
+    const s = await (await fetch("{{ url_for('api_enroll_status') }}")).json();
+    msg.textContent = s.message;
+    msg.className = "big-msg " + (s.done ? (s.ok ? "good" : "bad") : "");
+    if (s.done) clearInterval(t);
+  }, 400);
+};
+</script>
+{% endblock %}

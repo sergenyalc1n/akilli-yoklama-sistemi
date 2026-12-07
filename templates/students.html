@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Öğrenciler <a class="btn" href="{{ url_for('student_form') }}">+ Yeni öğrenci</a></h1>
+<div class="card">
+<table><thead><tr><th>No</th><th>Ad Soyad</th><th>E-posta</th><th>Telefon</th><th>Dersler</th><th>Parmak izi</th><th></th></tr></thead>
+<tbody>
+{% for s in students %}
+<tr><td>{{ s.student_no }}</td><td>{{ s.name }}</td><td>{{ s.email }}</td><td>{{ s.phone }}</td>
+<td>{{ s.course_codes or '-' }}</td>
+<td>{% if s.finger_id is not none %}<span class="good">✔ #{{ s.finger_id }}</span>{% else %}<span class="bad">Yok</span>{% endif %}</td>
+<td class="actions">
+  <a href="{{ url_for('enroll_page', sid=s.id) }}">Parmak izi</a>
+  <a href="{{ url_for('student_form', sid=s.id) }}">Düzenle</a>
+  <form method="post" action="{{ url_for('student_delete', sid=s.id) }}" onsubmit="return confirm('Silinsin mi?')"><button class="link">Sil</button></form>
+</td></tr>
+{% else %}<tr><td colspan="7">Henüz öğrenci yok.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

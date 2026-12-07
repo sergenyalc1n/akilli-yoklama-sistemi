@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card narrow">
+  <h1>Yönetici Girişi</h1>
+  <form method="post">
+    <label>Kullanıcı adı <input name="user" required autofocus></label>
+    <label>Şifre <input name="password" type="password" required></label>
+    <button>Giriş</button>
+  </form>
+</div>
+{% endblock %}

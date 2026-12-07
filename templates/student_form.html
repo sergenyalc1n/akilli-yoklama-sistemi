@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Öğrenciyi düzenle' if student else 'Yeni öğrenci' }}</h1>
+<div class="card narrow">
+<form method="post">
+  <label>Öğrenci no <input name="student_no" value="{{ student.student_no if student else '' }}" required></label>
+  <label>Ad Soyad <input name="name" value="{{ student.name if student else '' }}" required></label>
+  <label>E-posta <input name="email" type="email" value="{{ student.email if student else '' }}" required></label>
+  <label>Telefon <input name="phone" value="{{ student.phone if student else '' }}" placeholder="05xx xxx xx xx"></label>
+  <fieldset><legend>Kayıtlı olduğu dersler</legend>
+  {% for c in courses %}
+    <label class="check"><input type="checkbox" name="courses" value="{{ c.id }}" {{ 'checked' if c.id in selected }}>
+    {{ c.code }} – {{ c.name }} ({{ DAYS[c.weekday] }} {{ c.start_time }})</label>
+  {% else %}<p>Önce <a href="{{ url_for('courses') }}">Dersler</a> sayfasından ders ekle.</p>{% endfor %}
+  </fieldset>
+  <button>Kaydet ve parmak izine geç →</button>
+</form>
+</div>
+{% endblock %}

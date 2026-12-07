@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dersler</h1>
+<div class="card">
+<form method="post" class="inline">
+  <input name="code" placeholder="Kod (BLM301)" required>
+  <input name="name" placeholder="Ders adı" required>
+  <select name="weekday">{% for d in DAYS %}<option value="{{ loop.index0 }}">{{ d }}</option>{% endfor %}</select>
+  <input type="time" name="start_time" required>
+  <input type="time" name="end_time" required>
+  <button>+ Ekle</button>
+</form>
+<p><small>Yoklama sadece bu gün ve saat aralığında kabul edilir. Öncesi/sonrası BAŞARISIZ olur.</small></p>
+</div>
+<div class="card">
+<table><thead><tr><th>Kod</th><th>Ad</th><th>Gün</th><th>Saat</th><th>Öğrenci</th><th></th></tr></thead>
+<tbody>
+{% for c in courses %}
+<tr><td>{{ c.code }}</td><td>{{ c.name }}</td><td>{{ DAYS[c.weekday] }}</td><td>{{ c.start_time }}–{{ c.end_time }}</td><td>{{ c.n }}</td>
+<td><form method="post" action="{{ url_for('course_delete', cid=c.id) }}" onsubmit="return confirm('Ders silinsin mi?')"><button class="link">Sil</button></form></td></tr>
+{% else %}<tr><td colspan="6">Henüz ders yok.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

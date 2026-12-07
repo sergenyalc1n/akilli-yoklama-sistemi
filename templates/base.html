@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Akıllı Yoklama{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.admin %}
+<nav>
+  <b>☝ Akıllı Yoklama</b>
+  <a href="{{ url_for('index') }}">Ana Sayfa</a>
+  <a href="{{ url_for('students') }}">Öğrenciler</a>
+  <a href="{{ url_for('courses') }}">Dersler</a>
+  <a href="{{ url_for('logs') }}">Kayıtlar &amp; Rapor</a>
+  <a href="{{ url_for('time_page') }}">Saat (NTP)</a>
+  <a href="{{ url_for('logout') }}" class="right">Çıkış</a>
+</nav>
+{% endif %}
+<main>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

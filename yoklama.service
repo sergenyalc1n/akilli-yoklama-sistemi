@@ -1,0 +1,18 @@
+# Pi acilinca uygulamayi otomatik baslatir
+# Kurulum:  sudo cp yoklama.service /etc/systemd/system/
+#           sudo systemctl enable --now yoklama
+[Unit]
+Description=Parmak Izi ile Akilli Yoklama
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/yoklama
+ExecStart=/usr/bin/python3 /home/pi/yoklama/app.py
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
